@@ -4,7 +4,10 @@
 // "Threnody Veyl" — a funeral song given a name. Two words, spoken aloud
 // it carries the weight of a last encounter: a lament for everything
 // the player has fought through, and the one voice left singing it.
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+//
+// After writing, the program reads the file back and verifies the bytes
+// match the name exactly, so a silent write failure can never ship.
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const NAME = "Threnody Veyl";
@@ -25,3 +28,9 @@ for (const entry of readdirSync(outputDir)) {
 }
 
 writeFileSync(join(outputDir, "entry.txt"), NAME, "utf8");
+
+// Readback: the file on disk must be byte-identical to the name, or fail.
+const written = readFileSync(join(outputDir, "entry.txt"), "utf8");
+if (written !== NAME) {
+  throw new Error(`entry.txt readback mismatch: ${JSON.stringify(written)}`);
+}
